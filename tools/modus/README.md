@@ -207,9 +207,11 @@ an actual run.
 
 ## A note on safety
 
-`run.sh` executes agent-generated code with full filesystem access and no
-approval prompts. Review your task library and run script before use, and run in
-a sandboxed environment with restricted permissions for anything that matters.
+`run.sh` and `baseline.sh` run the agent with `--dangerously-skip-permissions`:
+no approval prompts, and full access to whatever your user account can reach.
+Run them through `run_container.sh`, which gives the agent a throwaway container
+with only the project folder mounted. Don't run them directly on a machine you
+care about.
 
 ## License
 
