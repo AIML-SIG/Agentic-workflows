@@ -7,7 +7,9 @@ body:
     attributes:
       value: |
         Paste your filled-in `submission.yaml` below. A maintainer scores it against the
-        answer key and adds the result to the leaderboard.
+        answer key and adds the result to the leaderboard. The leaderboard credits your
+        GitHub handle next to the run, linked to this issue; say so under Notes if you'd
+        rather not be named.
   - type: dropdown
     id: scenario
     attributes:
