@@ -3,6 +3,7 @@
 
     python3 score.py submission.example.yaml
     python3 score.py --truth truth.yaml [--out scorecard.yaml] [--record DIR] submission.yaml
+    python3 score.py --record DIR --submitter GITHUB_USER --issue N submission.yaml
 
 --truth defaults to the truth.yaml beside this script. Scores each item in [0, 1],
 prints a scorecard, and writes scorecard.yaml next to the submission (or to --out).
@@ -25,6 +26,8 @@ provenance.analysis_steps is echoed, never scored.
 
 --record DIR writes DIR/<slug>.yaml holding dataset, provenance and answers only,
 for the private leaderboard. Scores are never stored; the leaderboard rescores.
+--submitter and --issue credit the person who filed the submission issue; the
+leaderboard shows them next to the run.
 """
 import argparse
 import math
@@ -208,6 +211,8 @@ def main():
     ap.add_argument("--truth", default=str(here / "truth.yaml"))
     ap.add_argument("--out", help="scorecard path (default: scorecard.yaml beside the submission)")
     ap.add_argument("--record", metavar="DIR", help="also store the run as DIR/<slug>.yaml")
+    ap.add_argument("--submitter", help="GitHub user who filed the submission (with --record)")
+    ap.add_argument("--issue", type=int, help="submission issue number (with --record)")
     a = ap.parse_args()
 
     sub_path = Path(a.submission).resolve()
@@ -228,6 +233,10 @@ def main():
         prov["model"] = meta["model"]
     if meta.get("env"):
         prov["env"] = meta["env"]
+    if a.submitter:
+        prov["submitter"] = a.submitter
+    if a.issue:
+        prov["issue"] = a.issue
     sub["provenance"] = prov
     sc = score(truth, sub)
 
@@ -258,7 +267,7 @@ def main():
         slug = "__".join([_slug(sc["dataset"]), _slug(prov.get("tool")), _slug(prov.get("harness")),
                           _slug(prov.get("model")), ts, f"{random.randrange(16 ** 6):06x}"])
         keep = ["tool", "harness", "model", "harness_version", "software", "tool_sha",
-                "run_utc", "env", "analysis_steps"]
+                "run_utc", "env", "analysis_steps", "submitter", "issue"]
         entry = {"dataset": sc["dataset"], "provenance": {k: prov[k] for k in keep if k in prov},
                  "answers": sub.get("answers")}
         d = Path(a.record)
